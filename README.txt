@@ -60,4 +60,4 @@ Directories:
 *Note: if directory or file from this README is not found here, check archive folder.
 *Note suffix _nor stands for no outliers removed (i.e. no outlier voxels removed from CBF -> see compute_cbf.m)
 *Note suffix _common means that only subjects common to the lowres and hires datasets are included and outlier subjects removed.
-*Note as of 05/29/2025, I am conducting analyses using data processed from M2PCASL_CBF_LOWRES_CLF.45_nor_common and M2PCASL_CBF_HIRES_CLF.45_smooth3_nor_common and the median filtered mean_baselineCBF_med3v.nii images. ROIs also derived from mean_baselineCBF_med3v.nii images. See icc_roi.xlsx on Jody's desktop.
+*Note as of 06/03/2025, I am conducting analyses using data processed from M2PCASL_CBF_LOWRES_CLF.45_nor_common and M2PCASL_CBF_HIRES_CLF.45_smooth3_nor_common and the median filtered mean_baselineCBF_med3v.nii images. ROIs also derived from mean_baselineCBF_med3v.nii images. See icc_roi.xlsx on Jody's desktop. Copies of these datasets can be found in ~/ebip_share/jtodd/archive/m2pcasl_trt_final_datasets. 
