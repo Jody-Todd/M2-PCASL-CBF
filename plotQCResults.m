@@ -15,5 +15,5 @@ SO.cbar = 1;
 SO.transform = 'axial';
 SO.slices = -30:6:24;
 slice_overlay;
-parent_dir = fileparts(image_dir);
-print(h,'-djpeg','-r150',[parent_dir, '/cbf_manmed3v_QC.jpg']);
+[parent_dir, filename, ~]  = fileparts(image_dir);
+print(h,'-djpeg','-r150',fullfile(parent_dir, [filename, '_QC.jpg']));

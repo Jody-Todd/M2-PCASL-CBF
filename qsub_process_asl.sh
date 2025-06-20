@@ -14,15 +14,15 @@ fi
 
 for caseDir in `cat $1`; do
  
-echo $caseDir
 
 # parameters used in process_asl.sh:
-asl_dicom_dir=$(ls -d ${caseDir}/m2_pcasl* | head -1)	# 1st echo
+#asl_dicom_dir=$(ls -d ${caseDir}/m2_pcasl* | head -1)	# 1st echo
 #asl_dicom_dir=$(ls -d ${caseDir}/m2_pcasl* | sed -n '2p')	# 2nd echo 
-#asl_dicom_dir=`/bin/ls -d ${caseDir}/CVR*_Mosaic_* | head -1`
+asl_dicom_dir=`/bin/ls -d ${caseDir}/CVR*_Mosaic_* | head -1`
 output_dir=$2/$(basename "$caseDir")
 
 if [ -e $output_dir ]; then
+  continue
   echo "${ouput_dir} already processed. Some files may be overwritten"
 fi
 
@@ -56,10 +56,10 @@ fi
 # node11, node12, node13, node14, node15, node16, node22, node7 do not have or cannot find gsl (necessary for 3DSkullStrip) and should be excluded.
 
 qsub \
--l hostname='!node27&!node28&!node5&!node11&!node12&!node13&!node14&!node15&!node16&!node7&!node22' \
+-l hostname='!node27&!node28&!node5&!node11&!node12&!node13&!node14&!node15&!node16&!node7&!node22&!master2&!node21' \
 -o $output_dir/process.log \
 -e $output_dir/process.err \
-/home/jtodd47/ebip_share/jtodd/CVRTRT/processing_scripts/HI-RES/qsubWorker.sh $caseDir $asl_dicom_dir $t1_dicom_dir $output_dir 
+/home/jtodd47/ebip_share/jtodd/CVRTRT/processing_scripts/M2-PCASL-CBF/qsubWorker.sh $caseDir $asl_dicom_dir $t1_dicom_dir $output_dir 
 
 touch $output_dir/process_asl.submitted
 

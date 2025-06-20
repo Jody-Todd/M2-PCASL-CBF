@@ -10,8 +10,23 @@
 topDir=$1
 for caseDir in $(ls $topDir); do
 	if [[ $caseDir == CVRTRT8P* ]]; then
-	matlab -nodisplay -nosplash -r "plotQCResults('$topDir/$caseDir/output/mean_baselineCBF_manmed3v.nii'); exit;"
-	
+	#matlab -nodisplay -nosplash -r "plotQCResults('$topDir/$caseDir/output/mean_cbf_masked.nii'); exit;"
+
+
+	if [ ! -e $topDir/$caseDir/output/wm_baselineCBF.nii ]; then 
+		# calculate baseline measurements
+		#matlab -nodisplay -nosplash -r "calc_baseline('$topDir/$caseDir'); exit"
+		#rp_file=$(ls $topDir/$caseDir/temp/rp_*.txt)
+		#echo $rp_file
+		#matlab -nodisplay -nosplash -r "plot_motion('$rp_file'); exit;"
+
+		# mask baseline data
+		#fslmaths $topDir/$caseDir/output/baselineCBF.nii -mas $topDir/$caseDir/temp/gm_func.nii.gz $topDir/$caseDir/output/gm_baselineCBF.nii.gz; gunzip $output_dir/output/gm_baselineCBF.nii.gz
+		fslmaths $topDir/$caseDir/output/baselineCBF.nii -mas $topDir/$caseDir/temp/wm_func.nii.gz $topDir/$caseDir/output/wm_baselineCBF.nii.gz; gunzip $topDir/$caseDir/output/wm_baselineCBF.nii.gz;
+	fi
+
+
+
 	#rp_file=$(ls $caseDir/temp/rp_*.txt)
 	#matlab -nodisplay -nosplash -r "plot_motion('$rp_file', false); exit;"
 	

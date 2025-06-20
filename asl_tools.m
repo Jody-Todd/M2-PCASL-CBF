@@ -17,12 +17,11 @@ defs = defaults.realign;
 % set spm realign flags
 reaFlags = struct(...
     'quality', 1,...  			  % estimation quality
-    'fwhm', 3,...                         % smooth before calculation
+    'fwhm', 5,...                         % smooth before calculation
     'rtm', 1,...                          % whether to realign to mean
     'PW',''...                            %
     );
 
-spm_realign_asl(img_path, reaFlags);
 
 % set spm reslice flags
 resFlags = struct(...
@@ -32,7 +31,16 @@ resFlags = struct(...
     'which',2,...                         % write reslice time series for all images
     'mean',1);                            % do write mean image
 
+% perform asl realignment
+spm_realign_asl(img_path, reaFlags);
+spm_reslice(img_path, resFlags); % outputs recho1.nii
 
-spm_reslice(img_path, resFlags);
-ASLtbx_asltemporalfiltering(fullfile(path, ['r', filename, ext]));
+% smooth asl data with fwhm 5
+ASLtbx_smoothing(fullfile(path, ['r', filename, ext]), 5); % outputs srecho1.nii
+
+% compute cbf on smoothed data
+environment_config();
+para = get_parameter(path, 0); 
+compute_cbf(para, fullfile(path, 'srecho1.nii'));
+
 

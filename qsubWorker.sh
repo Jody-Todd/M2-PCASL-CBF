@@ -28,6 +28,6 @@ export output_dir=$4
 
 # INSERT CODE, AND RUN YOUR PROGRAMS HERE
 
-cd ~/ebip_share/jtodd/CVRTRT/processing_scripts/HI-RES/
+cd ~/ebip_share/jtodd/CVRTRT/processing_scripts/M2-PCASL-CBF
 ./process_asl.sh $asl_dicom_dir $t1_dicom_dir $output_dir 
 touch $output_dir/process_asl.done

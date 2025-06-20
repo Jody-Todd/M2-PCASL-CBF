@@ -72,11 +72,9 @@ fi
 
 cd $script_dir
 
-echo "++Remove motion contribution to ASL timeseries+++++++++++++++++++"
+echo "++Remove motion contribution to ASL timeseries, smooth ASL data, Compute CBF+++++++++++++++++++"
 matlab -nodisplay -r "addpath('/home/$user/ebip_share/jtodd/matlab/spm8/'); addpath('/home/$user/ebip_share/jtodd/matlab/asl_toolbox/'); asl_tools('$output_dir/temp/echo1.nii'); exit;"
 
-echo "++Compute CBF with filtered timeseries+++++++++++++++++++++++++++"
-matlab -nodisplay -nosplash -r "environment_config(); para = get_parameter('$output_dir/temp/', 0); compute_cbf(para, '$output_dir/temp/ASLflt_recho1.nii'); exit;"
 
 echo "++Perform anatomical-functional coregistration+++++++++++++++++++"
 # create a rough functional mask to remove background noise. helps with coregistration.
