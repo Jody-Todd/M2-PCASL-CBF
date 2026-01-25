@@ -7,6 +7,12 @@
 ## Overview
 This pipeline takes raw ASL data as input and processes the data to compute CBF at a voxel level according to the methods specified in the [ASL White Paper](https://pmc.ncbi.nlm.nih.gov/articles/PMC4190138/).
 
+<div align="center"> 
+  <img width="250" alt="CBF map in units of ml/100g/min" src="https://github.com/user-attachments/assets/0c77c050-daca-4f57-ad3b-2262af04b01b" />
+  <br>
+  CBF map in units of ml/100g/min
+</div>
+
 ## Important Scripts
 * process_asl.sh: master script that processes the ASL data to compute CBF maps. It takes the raw data, anatomical data, and output directory name as inputs.
 * compute_cbf.m: called by asl_tools.m to compute CBF in units of ml/100g/min.
