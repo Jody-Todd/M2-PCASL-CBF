@@ -8,9 +8,9 @@
 This pipeline takes raw ASL data as input and processes the data to compute CBF at a voxel level according to the methods specified in the [ASL White Paper](https://pmc.ncbi.nlm.nih.gov/articles/PMC4190138/).
 
 <div align="center"> 
-  <img width="250" alt="CBF map in units of ml/100g/min" src="https://github.com/user-attachments/assets/0c77c050-daca-4f57-ad3b-2262af04b01b" />
+  <img width="720" alt="image" src="https://github.com/user-attachments/assets/25ffef69-d191-4945-8076-ada0bf8b4588" />
   <br>
-  CBF map in units of ml/100g/min
+  CBF maps in units of ml/100g/min
 </div>
 
 ## Important Scripts
