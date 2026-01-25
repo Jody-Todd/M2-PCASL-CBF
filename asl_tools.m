@@ -1,4 +1,4 @@
-function asl_tools(img_path)
+function asl_tools(img_path,s)
 % realign and filter motion from ASL timeseries using the asl toolbox
 %
 % Parameters:
@@ -7,7 +7,7 @@ function asl_tools(img_path)
 
 % load spm defaults
 global defaults;
-spm_defaults;
+spm_get_defaults;
 
 % Get realignment defaults
 defs = defaults.realign;
@@ -17,7 +17,7 @@ defs = defaults.realign;
 % set spm realign flags
 reaFlags = struct(...
     'quality', 1,...  			  % estimation quality
-    'fwhm', 5,...                         % smooth before calculation
+    'fwhm', 3,...                         % smooth before calculation
     'rtm', 1,...                          % whether to realign to mean
     'PW',''...                            %
     );
@@ -35,12 +35,12 @@ resFlags = struct(...
 spm_realign_asl(img_path, reaFlags);
 spm_reslice(img_path, resFlags); % outputs recho1.nii
 
-% smooth asl data with fwhm 5
-ASLtbx_smoothing(fullfile(path, ['r', filename, ext]), 5); % outputs srecho1.nii
+% smooth asl data with fwhm s
+ASLtbx_smoothing(fullfile(path, ['r', filename, ext]), s); % outputs srecho1.nii
 
 % compute cbf on smoothed data
-environment_config();
-para = get_parameter(path, 0); 
-compute_cbf(para, fullfile(path, 'srecho1.nii'));
+%environment_config();
+%para = get_parameter(path, 0); 
+%compute_cbf(para, fullfile(path, 'srecho1.nii'));
 
 

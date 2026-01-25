@@ -11,7 +11,7 @@ Find ICC results for this data on Jody's PC (R projects/reproducibility_hires/)
 files:
 - aal_MNI_V4.nii and aal_MNI_V4.txt: AAL atlas and labels in MNI space.
 - amygdala_aal_mask.nii, frontal_aal_mask.nii, hippocampus_aal_mask.nii, occipital_aal_mask.nii, parietal_aal_mask.nii, temporal_aal_mask.nii: combined ROIs from aal_MNI_V4.nii.
-- csf_MNI_mask.nii, wm_MNI_mask.nii, gm_MNI_mask.nii, MNI_seg.nii: result of fast MNI_T1W_image.
+- csf_MNI_mask.nii, wm_MNI_mask.nii, gm_MNI_mask.nii, MNI_seg.nii: result of fast usr/local/fsl/data/standard/MNI152_T1_2mm_brain.nii.gz
 - CVRTRT8P_CVR_subjects.txt: text file containing M2PCASL CVR (lowres) data to be fed to qsub scripts.
 - CVRTRT8P_subjects.txt: text file containing all the high resolution M2PCASL acquisitions (all subjects) to be fed to qsub scripts.
 - compute_SD.sh: this script computes the standard deviation of a 4D timeseries from data found in top_directory/subj/path_to_data
@@ -51,16 +51,22 @@ scripts:
 
 Directories:
 - archive: processing scripts and data used during pipeline development.
-- M2PCASL_CBF_HIRES_CL.*[0-9]: High resolution data processed with scripts from HI-RES pipeline. Linear registration requires a rough-masked mean CBF map created using Afni's 3dAutomask function. The value following CLF is the value used in this run. CLF.45 seems to create a somewhat conservative functional mask that yields pretty decent rigid body transform estimates. 
-- M2PCASL_CBF_HIRES_CLF.*[0-9]_smooth3: High resolution data processed with scripts from HI-RES pipeline. In addition to modifying the clip fraction in the 3dAutomask function, the rough-masked CBF map was also smoothed using a 3mm kernel. In some cases, this resulted in a worse anatomical-functional coregistration. I am not reccomending that these maps be smoothed in addition to modifying the clip fraction. CVRTRT8P018_1543_AWP16602520240701_CLF.45_nosmooth was run with the same scripts but without smoothing (better anatomical-functional coregistration)
-- M2PCASL_CBF_LOWRES_CL*: Low resolution data processed with scripts from HI-RES pipeline. Naming convention is the same as the high resolution data.
-- CVRTRT8P018_1543_AWP16602520240701_CLF.45_smooth3: run of high resolution CVRTRT8P018 with smoothing the rough-masked CBF map and clip fraction in 3dAutomask of 0.45. This result gives a worse anatomical-functional coregistration compared to the run without smoothing (M2PCASL_CBF_HIRES_CLF.45_smooth3/CVRTRT8P018_1543_AWP16602520240701_CLF.45_nosmooth). 
-- pld_test: testing if changing the post label delay for each slice to be the nominal post label delay removes the artifact. Banding artifact is present even when using nominal pld. 
 - M2PCASL_CBF_LOWRES: low resolution data processed with CLF of 0.45 during rough brain masking. No outlier voxels removed. performs motion correction using spm_realign_asl (fwhm5 in rea flags), but uses a simple Gaussian smoothing (fwhm5) instead of ASLtemporalfiltering prior to CBF computation. 
+- M2PCASL_CBF_LOWRES_NONE: low resolution data processed with CLF of 0.45 during rough brain masking. No outlier voxels removed. performs motion correction using spm_realign_asl (fwhm3 in rea flags), but no Gaussian smoothing and no ASLtemporalfiltering prior to CBF computation. 
+- M2PCASL_CBF_LOWRES_FWHM3: low resolution data processed with CLF of 0.45 during rough brain masking. No outlier voxels removed. performs motion correction using spm_realign_asl (fwhm3 in rea flags), but uses a simple Gaussian smoothing (fwhm3) instead of ASLtemporalfiltering prior to CBF computation. 
+- M2PCASL_CBF_LOWRES_FWHM3: low resolution data processed with CLF of 0.45 during rough brain masking. No outlier voxels removed. performs motion correction using spm_realign_asl (fwhm3 in rea flags), but uses a simple Gaussian smoothing (fwhm5) instead of ASLtemporalfiltering prior to CBF computation.
+- M2PCASL_CBF_HIRES: high resolution data processed with CLF of 0.45 during rough brain masking. No outlier voxels removed. performs motion correction using spm_realign_asl (fwhm5 in rea flags), but uses a simple Gaussian smoothing (fwhm5) instead of ASLtemporalfiltering prior to CBF computation. 
+- M2PCASL_CBF_HIRES_NONE: high resolution data processed with CLF of 0.45 during rough brain masking. No outlier voxels removed. performs motion correction using spm_realign_asl (fwhm3 in rea flags), but no Gaussian smoothing and no ASLtemporalfiltering prior to CBF computation. 
+- M2PCASL_CBF_HIRES_FWHM3: high resolution data processed with CLF of 0.45 during rough brain masking. No outlier voxels removed. performs motion correction using spm_realign_asl (fwhm3 in rea flags), but uses a simple Gaussian smoothing (fwhm3) instead of ASLtemporalfiltering prior to CBF computation. 
+- M2PCASL_CBF_HIRES_FWHM5: high resolution data processed with CLF of 0.45 during rough brain masking. No outlier voxels removed. performs motion correction using spm_realign_asl (fwhm3 in rea flags), but uses a simple Gaussian smoothing (fwhm5) instead of ASLtemporalfiltering prior to CBF computation. 
 
 *Note: if directory or file from this README is not found here, check archive folder.
-*Note suffix _nor stands for no outliers removed (i.e. no outlier voxels removed from CBF -> see compute_cbf.m)
-*Note suffix _common means that only subjects common to the lowres and hires datasets are included and outlier subjects removed.
-
-*Note as of 06/03/2025, I am conducting analyses using data processed from M2PCASL_CBF_LOWRES_CLF.45_nor_common and M2PCASL_CBF_HIRES_CLF.45_smooth3_nor_common and the median filtered mean_baselineCBF_med3v.nii images. ROIs also derived from mean_baselineCBF_med3v.nii images. See icc_roi.xlsx on Jody's desktop. Copies of these datasets can be found in ~/ebip_share/jtodd/archive/m2pcasl_trt_final_datasets. 
 *Note as of 06/20/2025, I am conducting analyses using data processed from M2PCASL_CBF_LOWRES and M2PCASL_CBF_HIRES.
+*Note as of 11/18/2025, I am conducting analyses using data processed from M2PCASL_CBF_LOWRES_NONE, M2PCASL_CBF_LOWRES_FWHM3, M2PCASL_CBF_LOWRES_FWHM5, M2PCASL_CBF_HIRES_NONE, M2PCASL_CBF_HIRES_FWHM3, M2PCASL_CBF_HIRES_FWHM5. ROI reliability results can be found in 
+  icc_roi_mean_baselineCBF_fwhm3_hires.txt
+  icc_roi_mean_baselineCBF_fwhm3_lowres.txt
+  icc_roi_mean_baselineCBF_fwhm5_hires.txt
+  icc_roi_mean_baselineCBF_fwhm5_lowres.txt
+  icc_roi_mean_baselineCBF_none_hires.txt
+  icc_roi_mean_baselineCBF_none_lowres.txt
+  

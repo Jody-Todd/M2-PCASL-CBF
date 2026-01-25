@@ -77,7 +77,7 @@ def computeROIICC(top_directory, path_to_roi):
 
     if args.write_file:
         # write outputs to file. check if the file exists, write header, then append ICC2 to the file.
-        file_exists = os.path.isfile('/home/jtodd47/ebip_share/jtodd/CVRTRT/processing_scripts/HI-RES/icc_roi.txt')
+        file_exists = os.path.isfile('/home/jtodd47/ebip_share/jtodd/CVRTRT/processing_scripts/M2-PCASL-CBF/icc_roi.txt')
         
         with open("icc_roi.txt", "a") as f:
             ICC2 = ICC[ICC.Type == 'ICC2']

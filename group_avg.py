@@ -6,7 +6,6 @@ import numpy as np
 import pandas as pd
 import os
 import nibabel as nib
-import pingouin as pg
 from collections import Counter
 import sys
 import matplotlib.pyplot as plt
@@ -27,7 +26,7 @@ def computeAvg(top_directory, path_to_data):
     
     print("Computing Average Volume")
 
-    subj_dirs = [d for d in os.listdir(top_directory) if d.startswith('CVRTRT8P')]
+    subj_dirs = [d for d in os.listdir(top_directory) if (d.startswith('CVRTRT8P') and os.path.isdir(os.path.join(top_directory, d)))]
     subj_dirs = sorted(subj_dirs, key=lambda x: (x[0:11], x[-8:])) # sort first by subject ID then by date -> [Subj1 run1, Subj1 run2, Subj2 run1, Subj2 run2 ...]
 
     # ensure each subject has two runs

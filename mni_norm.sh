@@ -12,6 +12,8 @@ topDir=$1
 #anat2func_xform=$3
 pathToData=$2
 
+export FSLOUTPUTTYPE=NIFTI
+
 for caseDir in $(ls $topDir); do
 	#t1Path="$topDir/$caseDir/$2"
 	#t1FileName="$(basename "${t1Path%%.nii*}")"

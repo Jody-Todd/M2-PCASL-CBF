@@ -16,9 +16,9 @@ for caseDir in `cat $1`; do
  
 
 # parameters used in process_asl.sh:
-#asl_dicom_dir=$(ls -d ${caseDir}/m2_pcasl* | head -1)	# 1st echo
+asl_dicom_dir=$(ls -d ${caseDir}/m2_pcasl* | head -1)	# 1st echo
 #asl_dicom_dir=$(ls -d ${caseDir}/m2_pcasl* | sed -n '2p')	# 2nd echo 
-asl_dicom_dir=`/bin/ls -d ${caseDir}/CVR*_Mosaic_* | head -1`
+#asl_dicom_dir=`/bin/ls -d ${caseDir}/CVR*_Mosaic_* | head -1`
 output_dir=$2/$(basename "$caseDir")
 
 if [ -e $output_dir ]; then

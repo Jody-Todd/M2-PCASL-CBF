@@ -19,6 +19,7 @@
 #	$3: path to store outputs
 #
 
+export s=0 # set FWHM parameter for ASL data [mm]
 
 set -e 
 
@@ -26,9 +27,9 @@ export user=`whoami`
 export OMP_NUM_THREADS=2
 export MKL_NUM_THREADS=2
 export DYLD_FALLBACK_LIBRARY_PATH=/usr/local/AFNI/linux_xorg7_64
-export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/home/$user/ebip_share/jtodd/CVRTRT/processing_scripts/HI-RES/libs
+export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/home/$user/ebip_share/jtodd/CVRTRT/processing_scripts/M2-PCASL-CBF/libs
 
-echo $1; echo $2; echo $3
+#echo $1; echo $2; echo $3
 
 asl_dir=$1
 t1_dir=$2
@@ -42,9 +43,7 @@ fi
 
 if [ ! -e $output_dir/temp ]; then
 	mkdir -p $output_dir/temp
-	mkdir -p $output_dir/output
-else
-	rm $output_dir/temp -rf
+	mkdir -p $output_dir/output 
 fi
 
 cp $asl_dir/00001.dcm.nfo $output_dir/temp
@@ -72,59 +71,63 @@ fi
 
 cd $script_dir
 
+
+# motion correction
 echo "++Remove motion contribution to ASL timeseries, smooth ASL data, Compute CBF+++++++++++++++++++"
-matlab -nodisplay -r "addpath('/home/$user/ebip_share/jtodd/matlab/spm8/'); addpath('/home/$user/ebip_share/jtodd/matlab/asl_toolbox/'); asl_tools('$output_dir/temp/echo1.nii'); exit;"
+/usr/local/MATLAB/R2023a/bin/matlab -nodisplay -r "addpath('/home/$user/ebip_share/jtodd/matlab/spm8/'); addpath('/home/$user/ebip_share/jtodd/matlab/asl_toolbox/'); asl_tools('$output_dir/temp/echo1.nii', $s); environment_config(); para = get_parameter('$output_dir/temp', 0); compute_cbf(para, '$output_dir/temp/srecho1.nii'); exit;"
 
 
 echo "++Perform anatomical-functional coregistration+++++++++++++++++++"
 # create a rough functional mask to remove background noise. helps with coregistration.
 3dTstat -mean -prefix $output_dir/temp/mean_recho1.nii $output_dir/temp/recho1.nii
 3dAutomask -prefix $output_dir/temp/mean_recho1_mask.nii -clfrac .45 $output_dir/temp/mean_recho1.nii
-fslmaths $output_dir/temp/mean_cbf.nii -mas $output_dir/temp/mean_recho1_mask.nii $output_dir/temp/mean_cbf_rough_masked.nii.gz
+fslmaths $output_dir/temp/mean_cbf.nii -mas $output_dir/temp/mean_recho1_mask.nii $output_dir/temp/mean_cbf_rough_masked.nii
 
 # register anatomical to the either smoothed or original rough-masked mean_cbf.nii.
-fslmaths $output_dir/temp/mean_cbf_rough_masked.nii.gz -s 3 $output_dir/temp/mean_cbf_rough_masked_smooth3.nii
-flirt -in $output_dir/temp/t1_ns.nii.gz -ref $output_dir/temp/mean_cbf_rough_masked.nii.gz -omat $output_dir/temp/anat2func.mat -dof 6
+fslmaths $output_dir/temp/mean_cbf_rough_masked.nii -s 3 $output_dir/temp/mean_cbf_rough_masked_smooth3.nii
+flirt -in $output_dir/temp/t1_ns.nii -ref $output_dir/temp/mean_cbf_rough_masked.nii -omat $output_dir/temp/anat2func.mat -dof 6
 
 # apply transformations to anatomical segmentations.
-flirt -in $output_dir/temp/brain_mask_anat.nii -ref $output_dir/temp/mean_cbf.nii.gz -interp nearestneighbour -applyxfm -init $output_dir/temp/anat2func.mat -out $output_dir/temp/brain_mask_func.nii.gz
-flirt -in $output_dir/temp/t1_ns_seg_0.nii.gz -ref $output_dir/temp/mean_cbf.nii.gz -interp nearestneighbour -applyxfm -init $output_dir/temp/anat2func.mat -out $output_dir/temp/csf_func.nii.gz
-flirt -in $output_dir/temp/t1_ns_seg_1.nii.gz -ref $output_dir/temp/mean_cbf.nii.gz -interp nearestneighbour -applyxfm -init $output_dir/temp/anat2func.mat -out $output_dir/temp/gm_func.nii.gz
-flirt -in $output_dir/temp/t1_ns_seg_2.nii.gz -ref $output_dir/temp/mean_cbf.nii.gz -interp nearestneighbour -applyxfm -init $output_dir/temp/anat2func.mat -out $output_dir/temp/wm_func.nii.gz
+flirt -in $output_dir/temp/brain_mask_anat.nii -ref $output_dir/temp/mean_cbf.nii -interp nearestneighbour -applyxfm -init $output_dir/temp/anat2func.mat -out $output_dir/temp/brain_mask_func.nii
+flirt -in $output_dir/temp/t1_ns_seg_0.nii -ref $output_dir/temp/mean_cbf.nii -interp nearestneighbour -applyxfm -init $output_dir/temp/anat2func.mat -out $output_dir/temp/csf_func.nii
+flirt -in $output_dir/temp/t1_ns_seg_1.nii -ref $output_dir/temp/mean_cbf.nii -interp nearestneighbour -applyxfm -init $output_dir/temp/anat2func.mat -out $output_dir/temp/gm_func.nii
+flirt -in $output_dir/temp/t1_ns_seg_2.nii -ref $output_dir/temp/mean_cbf.nii -interp nearestneighbour -applyxfm -init $output_dir/temp/anat2func.mat -out $output_dir/temp/wm_func.nii
 
 # apply masks.
-fslmaths $output_dir/temp/mean_cbf_rough_masked.nii.gz -mas $output_dir/temp/brain_mask_func.nii.gz $output_dir/temp/mean_cbf_masked.nii.gz
-fslmaths $output_dir/temp/mean_cbf.nii.gz -mas $output_dir/temp/gm_func.nii.gz $output_dir/temp/mean_cbf_gm.nii.gz
-fslmaths $output_dir/temp/mean_cbf.nii.gz -mas $output_dir/temp/wm_func.nii.gz $output_dir/temp/mean_cbf_wm.nii.gz
+fslmaths $output_dir/temp/mean_cbf_rough_masked.nii -mas $output_dir/temp/brain_mask_func.nii $output_dir/temp/mean_cbf_masked.nii
+fslmaths $output_dir/temp/mean_cbf.nii -mas $output_dir/temp/gm_func.nii $output_dir/temp/mean_cbf_gm.nii
+fslmaths $output_dir/temp/mean_cbf.nii -mas $output_dir/temp/wm_func.nii $output_dir/temp/mean_cbf_wm.nii
 
-fslmaths $output_dir/temp/cbf.nii -mas $output_dir/temp/brain_mask_func.nii.gz $output_dir/temp/cbf_masked.nii.gz
-fslmaths $output_dir/temp/cbf.nii -mas $output_dir/temp/gm_func.nii.gz $output_dir/temp/cbf_gm.nii.gz
-fslmaths $output_dir/temp/cbf.nii -mas $output_dir/temp/wm_func.nii.gz $output_dir/temp/cbf_wm.nii.gz
+fslmaths $output_dir/temp/cbf.nii -mas $output_dir/temp/brain_mask_func.nii $output_dir/temp/cbf_masked.nii
+fslmaths $output_dir/temp/cbf.nii -mas $output_dir/temp/gm_func.nii $output_dir/temp/cbf_gm.nii
+fslmaths $output_dir/temp/cbf.nii -mas $output_dir/temp/wm_func.nii $output_dir/temp/cbf_wm.nii
 
-fslmaths $output_dir/temp/M0.nii -mas $output_dir/temp/brain_mask_func.nii.gz $output_dir/temp/M0_masked.nii.gz
-fslmaths $output_dir/temp/delta_M.nii -mas $output_dir/temp/brain_mask_func.nii.gz $output_dir/temp/delta_M_masked.nii.gz
-fslmaths $output_dir/temp/mean_delta_M.nii -mas $output_dir/temp/brain_mask_func.nii.gz $output_dir/temp/mean_delta_M_masked.nii.gz
+fslmaths $output_dir/temp/M0.nii -mas $output_dir/temp/brain_mask_func.nii $output_dir/temp/M0_masked.nii
+fslmaths $output_dir/temp/delta_M.nii -mas $output_dir/temp/brain_mask_func.nii $output_dir/temp/delta_M_masked.nii
+fslmaths $output_dir/temp/mean_delta_M.nii -mas $output_dir/temp/brain_mask_func.nii $output_dir/temp/mean_delta_M_masked.nii
 
 # cp output files to $output_dir/output
-cp $output_dir/temp/mean_cbf_masked.nii.gz $output_dir/output/mean_cbf_masked.nii.gz; gunzip $output_dir/output/mean_cbf_masked.nii.gz
-cp $output_dir/temp/mean_cbf_gm.nii.gz $output_dir/output/mean_cbf_gm.nii.gz; gunzip $output_dir/output/mean_cbf_gm.nii.gz
-cp $output_dir/temp/mean_cbf_wm.nii.gz $output_dir/output/mean_cbf_wm.nii.gz; gunzip $output_dir/output/mean_cbf_wm.nii.gz
-cp $output_dir/temp/cbf_masked.nii.gz $output_dir/output/cbf_masked.nii.gz; gunzip $output_dir/output/cbf_masked.nii.gz
-cp $output_dir/temp/cbf_gm.nii.gz $output_dir/output/cbf_gm.nii.gz; gunzip $output_dir/output/cbf_gm.nii.gz
-cp $output_dir/temp/cbf_wm.nii.gz $output_dir/output/cbf_wm.nii.gz; gunzip $output_dir/output/cbf_wm.nii.gz
+cp $output_dir/temp/mean_cbf_masked.nii $output_dir/output/mean_cbf_masked.nii 
+cp $output_dir/temp/mean_cbf_gm.nii $output_dir/output/mean_cbf_gm.nii
+cp $output_dir/temp/mean_cbf_wm.nii $output_dir/output/mean_cbf_wm.nii
+cp $output_dir/temp/cbf_masked.nii $output_dir/output/cbf_masked.nii
+cp $output_dir/temp/cbf_gm.nii $output_dir/output/cbf_gm.nii
+cp $output_dir/temp/cbf_wm.nii $output_dir/output/cbf_wm.nii
 
 # get QC images for CBF
-matlab -nodisplay -nosplash -r "plotQCResults('$output_dir/output/mean_cbf_masked.nii'); exit;"
+/usr/local/MATLAB/R2023a/bin/matlab -nodisplay -nosplash -r "plotQCResults('$output_dir/output/mean_cbf_masked.nii'); exit;"
 
 # calculate baseline measurements
-matlab -nodisplay -nosplash -r "calc_baseline('$output_dir'); exit"
+/usr/local/MATLAB/R2023a/bin/matlab -nodisplay -nosplash -r "calc_baseline('$output_dir'); exit"
 rp_file=$(ls $output_dir/temp/rp_*.txt)
 echo $rp_file
-matlab -nodisplay -nosplash -r "plot_motion('$rp_file'); exit;"
+/usr/local/MATLAB/R2023a/bin/matlab -nodisplay -nosplash -r "plot_motion('$rp_file'); exit;"
 
 # mask baseline data
-fslmaths $output_dir/output/baselineCBF.nii -mas $output_dir/temp/gm_func.nii.gz $output_dir/output/gm_baselineCBF.nii.gz; gunzip $output_dir/output/gm_baselineCBF.nii.gz
-fslmaths $output_dir/output/baselineCBF.nii -mas $output_dir/temp/wm_func.nii.gz $output_dir/output/wm_baselineCBF.nii.gz; gunzip $output_dir/output/wm_baselineCBF.nii.gz;
+fslmaths $output_dir/output/baselineCBF.nii -mas $output_dir/temp/gm_func.nii $output_dir/output/gm_baselineCBF.nii
+fslmaths $output_dir/output/baselineCBF.nii -mas $output_dir/temp/wm_func.nii $output_dir/output/wm_baselineCBF.nii
 
-
+# get functional to MNI transformation
+flirt -in "$output_dir/output/mean_baselineCBF.nii" -ref "/usr/local/fsl/data/standard/MNI152_T1_2mm_brain" -omat "$output_dir/temp/func2MNI.mat" -out "$output_dir/output/mean_baselineCBF_MNI" -dof 12 -interp trilinear
+convert_xfm -omat "$output_dir/temp/MNI2func.mat" -inverse "$output_dir/temp/func2MNI.mat"
 
